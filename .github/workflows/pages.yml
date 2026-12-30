@@ -1,0 +1,33 @@
+name: Publicar barberías
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: publicar-barberias
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Preparar las dos páginas
+        run: |
+          mkdir -p sitio/leon
+          cp index.html sitio/
+          cp leon/index.html sitio/leon/
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: sitio
+      - uses: actions/deploy-pages@v5.0.1
+        id: deployment
